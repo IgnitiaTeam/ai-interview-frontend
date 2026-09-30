@@ -1,231 +1,287 @@
-<div class="jd-assessment-container">
+<!-- ==========================================================
+     AI QUESTION GENERATION LOADING OVERLAY
+     ========================================================== -->
 
-  <!-- Page Header -->
-  <div class="page-header">
+<div
+  class="generation-overlay"
+  *ngIf="isGeneratingQuestions"
+>
+  <div class="generation-loader-card">
 
-    <div>
-      <h2>JD Assessments</h2>
+    <div class="loader-spinner"></div>
 
-      <p>
-        View and participate in job description based assessments
-        available to you.
-      </p>
+    <h3>Generating Assessment</h3>
+
+    <p>
+      AI is preparing your questions...
+    </p>
+
+    <span>
+      Please wait, this may take a few moments.
+    </span>
+
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===================================================== -->
+  <!-- SCREEN 1 : PRE-CHECK / SETUP -->
+  <!-- ===================================================== -->
+
+  <div
+    class="setup-screen"
+    *ngIf="currentScreen === 'precheck' && !assessmentStarted"
+  >
+
+    <div class="setup-card">
+
+      <!-- HEADER -->
+      <div class="step-header">
+        <h2>Assessment Setup</h2>
+
+        <p>
+          Complete all checks before starting your assessment
+        </p>
+      </div>
+
+
+      <!-- CAMERA + CHECKS -->
+      <div class="setup-content">
+
+        <!-- ================= LEFT : CAMERA ================= -->
+        <div class="setup-left">
+
+          <div class="camera-preview">
+
+            <video
+              #video
+              autoplay
+              muted
+              playsinline>
+            </video>
+
+            <span class="camera-label">
+              You
+            </span>
+
+          </div>
+
+<!-- ========================================================= -->
+<!-- AI PROCTORING PRE-CHECK ALERTS -->
+<!-- ========================================================= -->
+
+<div
+  class="proctoring-alert-panel precheck-alert-panel"
+  *ngIf="proctoringPrecheckHasWarnings"
+>
+
+  <div class="proctoring-alert-header">
+
+    <div class="proctoring-alert-icon">
+      ⚠
+    </div>
+
+    <div class="proctoring-alert-header-content">
+
+      <div class="proctoring-alert-title">
+        Camera Check Needs Attention
+      </div>
+
+      <div class="proctoring-alert-subtitle">
+        Please correct the following before starting
+        your assessment.
+      </div>
+
     </div>
 
   </div>
 
 
-  <!-- Assessment List -->
-  <div class="assessment-list">
+  <div
+    class="proctoring-alert-list"
+  >
 
+    <div
+      class="proctoring-alert-item"
+      *ngFor="
+        let alert of proctoringPrecheckAlerts
+      "
+    >
 
-    <!-- Assessment Card 1 -->
-    <div class="jd-assessment-card">
+      <span class="proctoring-alert-bullet">
+        ⚠
+      </span>
 
-      <div class="card-header">
-
-        <div class="assessment-icon">
-          <i class="bi bi-briefcase-fill"></i>
-        </div>
-
-        <div class="assessment-title">
-
-          <h3>Java Backend Developer</h3>
-
-          <span class="status-badge open">
-            Registration Open
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <div class="assessment-details">
-
-        <div class="detail-item">
-
-          <i class="bi bi-calendar-event"></i>
-
-          <div>
-            <span class="detail-label">
-              Assessment Period
-            </span>
-
-            <strong>
-              01 Sep 2026 - 10 Sep 2026
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-clock"></i>
-
-          <div>
-            <span class="detail-label">
-              Ends On
-            </span>
-
-            <strong>
-              10 Sep 2026, 11:59 PM
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-arrow-repeat"></i>
-
-          <div>
-            <span class="detail-label">
-              Attempts
-            </span>
-
-            <strong>
-              Multiple attempts allowed
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <div class="assessment-description">
-
-        <p>
-          Technical assessment for candidates interested in
-          Java backend development roles.
-        </p>
-
-      </div>
-
-
-      <div class="card-footer">
-
-        <span class="eligibility">
-          <i class="bi bi-check-circle"></i>
-          You are eligible
-        </span>
-
-        <button
-          type="button"
-          class="btn btn-primary"
-        >
-          <i class="bi bi-person-plus"></i>
-          Sign Up
-        </button>
-
-      </div>
+      <span class="proctoring-alert-message">
+        {{ alert }}
+      </span>
 
     </div>
 
+  </div>
+
+</div>
 
 
-    <!-- Assessment Card 2 -->
-    <div class="jd-assessment-card">
-
-      <div class="card-header">
-
-        <div class="assessment-icon">
-          <i class="bi bi-robot"></i>
         </div>
 
-        <div class="assessment-title">
 
-          <h3>Python Developer</h3>
+        <!-- ================= RIGHT : SYSTEM CHECKS ================= -->
+        <div class="setup-right">
 
-          <span class="status-badge registered">
-            Registered
-          </span>
+          <div class="verification-title">
+            System Check
+          </div>
+
+          <div class="verification-grid">
+
+            <!-- CAMERA -->
+            <div
+              class="verify-card"
+              [class.success]="preCheckComplete"
+            >
+
+              <div class="status-icon">
+                {{
+                  preCheckComplete
+                    ? '✓'
+                    : '📷'
+                }}
+              </div>
+
+              <div class="verify-content">
+
+                <h4>Camera</h4>
+
+                <span
+                  [class.ready-text]="preCheckComplete"
+                >
+                  {{
+                    preCheckComplete
+                      ? 'Ready'
+                      : 'Checking...'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- MICROPHONE -->
+            <div
+              class="verify-card"
+              [class.success]="audioLevel > 10"
+            >
+
+              <div class="status-icon">
+                {{
+                  audioLevel > 10
+                    ? '✓'
+                    : '🎤'
+                }}
+              </div>
+
+              <div class="verify-content">
+
+                <h4>Microphone</h4>
+
+                <span
+                  [class.ready-text]="audioLevel > 10"
+                >
+                  {{
+                    audioLevel > 10
+                      ? 'Ready'
+                      : 'Checking...'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- VOICE LISTENER -->
+            <div
+              class="verify-card"
+              [class.success]="isOkListenerActive"
+            >
+
+              <div class="status-icon">
+                {{
+                  isOkListenerActive
+                    ? '✓'
+                    : '🎙'
+                }}
+              </div>
+
+              <div class="verify-content">
+
+                <h4>Voice Listener</h4>
+
+                <span
+                  [class.ready-text]="isOkListenerActive"
+                >
+                  {{
+                    isOkListenerActive
+                      ? 'Ready'
+                      : 'Waiting...'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- ASSESSMENT -->
+            <div
+              class="verify-card"
+              [class.success]="assessmentQuestions.length > 0"
+            >
+
+              <div class="status-icon">
+                {{
+                  assessmentQuestions.length > 0
+                    ? '✓'
+                    : '⏳'
+                }}
+              </div>
+
+              <div class="verify-content">
+
+                <h4>Assessment</h4>
+
+                <span
+                  [class.ready-text]="assessmentQuestions.length > 0"
+                >
+                  {{
+                    assessmentQuestions.length > 0
+                      ? 'Ready'
+                      : 'Loading...'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
 
         </div>
 
       </div>
 
 
-      <div class="assessment-details">
-
-        <div class="detail-item">
-
-          <i class="bi bi-calendar-event"></i>
-
-          <div>
-            <span class="detail-label">
-              Assessment Period
-            </span>
-
-            <strong>
-              01 Sep 2026 - 15 Sep 2026
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-clock"></i>
-
-          <div>
-            <span class="detail-label">
-              Ends On
-            </span>
-
-            <strong>
-              15 Sep 2026, 11:59 PM
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-arrow-repeat"></i>
-
-          <div>
-            <span class="detail-label">
-              Attempts
-            </span>
-
-            <strong>
-              Multiple attempts allowed
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <div class="assessment-description">
-
-        <p>
-          AI-based technical assessment covering Python,
-          FastAPI, databases and backend development.
-        </p>
-
-      </div>
-
-
-      <div class="card-footer">
-
-        <span class="eligibility registered-text">
-          <i class="bi bi-check-circle-fill"></i>
-          You are registered
-        </span>
+      <!-- START BUTTON -->
+      <div class="ready-section">
 
         <button
-          type="button"
-          class="btn btn-success"
+          class="start-btn"
+          (click)="startAssessment()"
+          [disabled]="!preCheckComplete"
         >
-          <i class="bi bi-play-fill"></i>
           Start Assessment
         </button>
 
@@ -233,115 +289,784 @@
 
     </div>
 
+  </div>
 
 
-    <!-- Assessment Card 3 -->
-    <div class="jd-assessment-card">
 
-      <div class="card-header">
+  <!-- ===================================================== -->
+  <!-- SCREEN 2 : ASSESSMENT ROOM -->
+  <!-- ===================================================== -->
 
-        <div class="assessment-icon">
-          <i class="bi bi-code-slash"></i>
+  <div
+    class="interview-room"
+    *ngIf="currentScreen === 'assessment' && assessmentStarted"
+  >
+
+    <div class="room-layout">
+
+
+      <!-- ================================================= -->
+      <!-- LEFT : LIVE CAMERA -->
+      <!-- ================================================= -->
+
+      <div class="monitor-panel">
+
+        <h3>
+          Live Monitoring
+        </h3>
+
+
+        <video
+          #video
+          autoplay
+          muted
+          playsinline>
+        </video>
+
+
+        <div class="live-status">
+
+          <span class="live-dot"></span>
+
+          LIVE
+
         </div>
 
-        <div class="assessment-title">
+    <!-- ========================================================= -->
+<!-- LIVE AI PROCTORING ALERTS -->
+<!-- ========================================================= -->
 
-          <h3>Full Stack Developer</h3>
+<div
+  class="live-proctoring-alerts"
+  *ngIf="
+    proctoringAlerts &&
+    proctoringAlerts.length > 0
+  "
+>
 
-          <span class="status-badge upcoming">
-            Upcoming
-          </span>
+  <!-- ACTIVE ALERTS -->
 
-        </div>
+  <div
+    class="live-proctoring-alert"
+    *ngFor="
+      let alert of proctoringAlerts;
+      trackBy: trackByProctoringAlert
+    "
+    [class.high-alert]="
+      alert.severity === 'HIGH'
+    "
+    [class.warning-alert]="
+      alert.severity !== 'HIGH'
+    "
+    [class.resolved-alert]="
+      alert.resolved
+    "
+  >
+
+    <!-- ICON -->
+
+    <div class="live-alert-icon">
+
+      {{
+        alert.severity === 'HIGH'
+          ? '🚨'
+          : '⚠️'
+      }}
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div class="live-alert-content">
+
+      <div class="live-alert-title">
+
+        {{
+          alert.severity === 'HIGH'
+            ? 'Important Warning'
+            : 'Please Be Careful'
+        }}
 
       </div>
 
+      <div class="live-alert-message">
 
-      <div class="assessment-details">
-
-        <div class="detail-item">
-
-          <i class="bi bi-calendar-event"></i>
-
-          <div>
-            <span class="detail-label">
-              Assessment Period
-            </span>
-
-            <strong>
-              20 Sep 2026 - 30 Sep 2026
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-clock"></i>
-
-          <div>
-            <span class="detail-label">
-              Starts On
-            </span>
-
-            <strong>
-              20 Sep 2026, 09:00 AM
-            </strong>
-          </div>
-
-        </div>
-
-
-        <div class="detail-item">
-
-          <i class="bi bi-arrow-repeat"></i>
-
-          <div>
-            <span class="detail-label">
-              Attempts
-            </span>
-
-            <strong>
-              Multiple attempts allowed
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <div class="assessment-description">
-
-        <p>
-          Assessment covering frontend and backend development
-          skills.
-        </p>
-
-      </div>
-
-
-      <div class="card-footer">
-
-        <span class="eligibility">
-          <i class="bi bi-check-circle"></i>
-          You are eligible
-        </span>
-
-        <button
-          type="button"
-          class="btn btn-secondary"
-          disabled
-        >
-          <i class="bi bi-hourglass-split"></i>
-          Not Started
-        </button>
+        {{ alert.message }}
 
       </div>
 
     </div>
 
+
+    <!-- STATUS -->
+
+    <div class="live-alert-status">
+
+      {{
+        alert.resolved
+          ? 'Resolved'
+          : 'Active'
+      }}
+
+    </div>
+
+  </div>
+
+</div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- RIGHT : QUESTION -->
+      <!-- ================================================= -->
+
+      <div class="question-panel">
+
+        <!-- HEADER -->
+        <div class="question-header">
+
+          <div class="question-counter">
+
+            Question
+
+            {{ currentQuestionIndex + 1 }}
+
+            /
+
+            {{ assessmentQuestions.length }}
+
+          </div>
+
+
+          <!-- TIMER -->
+          <div
+            class="timer"
+            [class.warning]="timeLeft < 10"
+          >
+
+            {{ formattedTime }}
+
+          </div>
+
+
+          <!-- SKIP -->
+          <button
+            type="button"
+            class="next-btn"
+            (click)="handleNextQuestion()"
+            [disabled]="isInterviewFinishing">
+            Next
+          </button>
+
+          <button
+            type="button"
+            class="skip-btn"
+            (click)="skipQuestion()"
+            [disabled]="isInterviewFinishing">
+            Skip
+          </button>
+
+        </div>
+
+
+
+        <!-- QUESTION -->
+        <div class="question-box">
+
+          <ng-container
+            *ngIf="currentQuestion"
+          >
+
+            {{
+              currentQuestion.question_text ||
+              currentQuestion.question
+            }}
+
+          </ng-container>
+
+        </div>
+
+
+        <!-- AI GRADING -->
+        <div
+          class="grading-status"
+          *ngIf="isGradingPrevious"
+        >
+
+          🤖 Evaluating Previous Answer...
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- LIVE TRANSCRIPT -->
+    <!-- ================================================= -->
+
+    <div class="transcript-section">
+
+      <h3>
+        Live Transcript
+      </h3>
+
+
+      <div
+        class="transcript-box"
+        #transcriptBox
+      >
+
+        <ng-container
+          *ngIf="answer; else waitingForAnswer"
+        >
+
+          {{ answer }}
+
+        </ng-container>
+
+
+        <ng-template #waitingForAnswer>
+
+          <span class="transcript-placeholder">
+
+            🎤 Listening for your answer...
+
+          </span>
+
+        </ng-template>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- QUESTION PROGRESS -->
+    <!-- ================================================= -->
+
+    <div class="assessment-progress">
+
+      <div class="progress-label">
+
+        <span>
+          Assessment Progress
+        </span>
+
+        <span>
+          {{ currentQuestionIndex + 1 }}
+          /
+          {{ assessmentQuestions.length }}
+        </span>
+
+      </div>
+
+
+      <div class="progress-bar">
+
+        <div
+          class="progress-fill"
+          [style.width.%]="
+            assessmentQuestions.length
+              ? ((currentQuestionIndex + 1) /
+                 assessmentQuestions.length) * 100
+              : 0
+          "
+        ></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ===================================================== -->
+  <!-- SCREEN 3 : FINAL EVALUATION LOADER -->
+  <!-- ===================================================== -->
+
+  <div
+    class="result-loader"
+    *ngIf="currentScreen === 'evaluating' && isEvaluatingResult"
+  >
+
+    <div class="loader-card">
+
+
+      <!-- AI BRAIN -->
+      <div class="loader-brain">
+
+        <div class="brain-ring"></div>
+
+        <div class="brain-ring delay1"></div>
+
+        <div class="brain-ring delay2"></div>
+
+        <div class="brain-icon">
+          🤖
+        </div>
+
+      </div>
+
+
+      <h2>
+        AI Assessment Evaluation
+      </h2>
+
+
+      <p class="loader-subtitle">
+
+        Please wait while our AI evaluates your assessment.
+
+      </p>
+
+
+      <!-- EVALUATION STEPS -->
+      <div class="loader-steps">
+
+
+        <div class="loader-step completed">
+
+          ✓ Interview Responses Collected
+
+        </div>
+
+
+        <div class="loader-step completed">
+
+          ✓ Technical Answer Analysis
+
+        </div>
+
+
+        <div class="loader-step completed">
+
+          ✓ Job Description Matching
+
+        </div>
+
+
+        <div class="loader-step active">
+
+          <span class="dot"></span>
+
+          Generating Final Assessment...
+
+        </div>
+
+      </div>
+
+
+      <!-- PROGRESS -->
+      <div class="progress-bar">
+
+        <div class="progress-fill"></div>
+
+      </div>
+
+
+      <div class="loader-note">
+
+        This usually takes around 20–40 seconds.
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ===================================================== -->
+  <!-- SCREEN 4 : FINAL RESULT -->
+  <!-- ===================================================== -->
+
+  <div
+    class="result-screen"
+    *ngIf="currentScreen === 'result' && assessmentCompleted"
+  >
+
+    <div class="result-wrapper">
+
+
+      <!-- HEADER -->
+      <h1>
+        AI Assessment Report
+      </h1>
+
+
+      <p
+        class="result-job-title"
+        *ngIf="completedJobDescription"
+      >
+
+        {{ completedJobDescription }}
+
+      </p>
+
+
+
+      <!-- ================================================= -->
+      <!-- TOP GRID -->
+      <!-- ================================================= -->
+
+      <div class="result-top-grid">
+
+
+        <!-- ================================================= -->
+        <!-- FACE ANALYSIS -->
+        <!-- ================================================= -->
+
+        <div
+          class="result-card face-analysis"
+          *ngIf="emotionAnalysis"
+        >
+
+          <h3>
+            🎭 AI Face Analysis
+          </h3>
+
+
+          <div class="face-grid">
+
+
+            <div class="face-item">
+
+              <span>
+                Overall Score
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.overall_score }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Grade
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.grade }}
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Confidence
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.confidence }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Nervousness
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.nervousness }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Engagement
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.engagement }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Eye Contact
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.eye_contact }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Body Language
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.body_language }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Communication
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.communication }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Clarity
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.clarity }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Energy Level
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.energy_level }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item">
+
+              <span>
+                Calmness
+              </span>
+
+              <strong>
+                {{ emotionAnalysis.calmness }}%
+              </strong>
+
+            </div>
+
+
+            <div class="face-item full-width">
+
+              <span>
+                Dominant Emotion
+              </span>
+
+              <strong>
+                {{
+                  emotionAnalysis.dominant_emotion
+                  | titlecase
+                }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- OVERALL RESULT -->
+        <!-- ================================================= -->
+
+        <div class="result-card overall-result">
+
+          <div class="score-card">
+
+
+            <div class="score-number">
+
+              {{ finalMarks }}/{{ overallMarks }}
+
+            </div>
+
+
+            <div class="score-label">
+
+              Overall Score
+
+            </div>
+
+
+            <div class="question-label">
+
+              Questions Attempted
+
+            </div>
+
+          </div>
+
+
+          <div class="score-percent">
+
+            {{ percentageScore }}%
+
+          </div>
+
+
+          <hr class="score-divider">
+
+
+          <div class="question-title">
+
+            Assessment Questions
+
+          </div>
+
+
+          <div class="question-score">
+
+            {{ attemptedQuestions }}
+            /
+            {{ assignedQuestions }}
+
+          </div>
+
+
+          <div
+            class="course-badge"
+            *ngIf="completedJobDescription"
+          >
+
+            {{ completedJobDescription }}
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- EVALUATION DETAILS -->
+      <!-- ================================================= -->
+
+      <div class="evaluation-grid">
+
+
+        <!-- SUMMARY -->
+        <div class="result-card summary">
+
+          <h3>
+            📝 Candidate Performance Summary
+          </h3>
+
+
+          <p>
+
+            {{ finalResponse?.summary }}
+
+          </p>
+
+        </div>
+
+
+
+        <!-- STRENGTHS -->
+        <div class="result-card strengths">
+
+          <h3>
+            💪 Strengths
+          </h3>
+
+
+          <ul>
+
+            <li
+              *ngFor="
+                let item of finalResponse?.strengths
+              "
+            >
+
+              {{ item }}
+
+            </li>
+
+          </ul>
+
+        </div>
+
+
+
+        <!-- IMPROVEMENTS -->
+        <div class="result-card improvements">
+
+          <h3>
+            📈 Areas For Improvement
+          </h3>
+
+
+          <ul>
+
+            <li
+              *ngFor="
+                let item of finalResponse?.improvements
+              "
+            >
+
+              {{ item }}
+
+            </li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- RETURN -->
+      <!-- ================================================= -->
+
+      <button
+        class="dashboard-btn"
+        (click)="goToDashboard()"
+      >
+
+        Return To Dashboard
+
+      </button>
+
+    </div>
 
   </div>
 

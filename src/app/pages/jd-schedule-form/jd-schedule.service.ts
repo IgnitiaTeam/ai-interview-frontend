@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment.service';
 
 export interface JobDescription {
   id: number;
@@ -40,7 +41,7 @@ export interface JDScheduleOut {
 })
 export class JdScheduleService {
 
-  private apiBase = 'http://localhost:8000/api';
+  private apiBase = `${environment.apiBaseUrl}/api`;
 
   constructor(private http: HttpClient) { }
 

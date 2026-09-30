@@ -828,6 +828,10 @@ console.log(
     );
   }
 
+  goToReviewPage(): void {
+    this.router.navigate(['/review-page']);
+  }
+
   resetFinalMarks() {
     this.criteria = [
       { name: 'Technical Knowledge', score: 0 },

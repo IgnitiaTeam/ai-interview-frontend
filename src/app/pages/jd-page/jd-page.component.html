@@ -1,0 +1,42 @@
+<div class="jd-page">
+
+  <div class="page-header">
+    <h2 class="page-title">JD Assessments</h2>
+    <div class="breadcrumb">Dashboard / <span class="current">JD Assessment</span></div>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading assessments...</div>
+  <div *ngIf="errorMsg && !loading" class="error">{{ errorMsg }}</div>
+
+  <div *ngIf="!loading && !errorMsg && assessments.length === 0" class="empty">
+    No assessments available for your course/year right now.
+  </div>
+
+  <div class="table-wrapper" *ngIf="!loading && assessments.length > 0">
+ <table class="assessment-table">
+  <thead>
+    <tr>
+      <th>Job Description</th>
+      <th>Course Program</th>
+      <th>Year</th>
+      <th>Deadline</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of assessments">
+      <td>{{ item.jd_title }}</td>
+      <td>{{ item.course_program }}</td>
+      <td>{{ item.year }}</td>
+      <td>{{ item.endfinaldate ? (item.endfinaldate | date:'medium') : '-' }}</td>
+      <td>
+        <button class="start-btn" (click)="startAssessment(item)">
+          Start Assessment
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+
+</div>

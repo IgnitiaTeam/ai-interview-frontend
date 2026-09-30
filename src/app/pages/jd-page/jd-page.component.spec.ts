@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { JdCreationComponent } from './jd-creation.component';
+import { JdPageComponent } from './jd-page.component';
 
-describe('JdCreationComponent', () => {
-  let component: JdCreationComponent;
-  let fixture: ComponentFixture<JdCreationComponent>;
+describe('JdPageComponent', () => {
+  let component: JdPageComponent;
+  let fixture: ComponentFixture<JdPageComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [JdCreationComponent]
+      imports: [JdPageComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(JdCreationComponent);
+    fixture = TestBed.createComponent(JdPageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

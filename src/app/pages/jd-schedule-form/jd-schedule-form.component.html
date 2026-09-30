@@ -53,26 +53,51 @@
 
     <div class="eligibility-table" *ngIf="eligibilityRows.length > 0">
       <h3>Eligibility Criteria</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Course</th>
-            <th>Year</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of eligibilityRows; let i = index">
-            <td>{{ row.course_label }}</td>
-            <td>{{ row.year }}</td>
-            <td>
-              <button type="button" class="remove-btn" (click)="removeEligibilityRow(i)">✕</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <h4>ELIGIBILITY CRITERIA</h4>
+<table>
+  <thead>
+    <tr>
+      <th>Job Description</th>
+      <th>Course</th>
+      <th>Year</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of eligibilityRows; let i = index">
+      <td>{{ selectedJdLabel }}</td>
+      <td>{{ row.course_label }}</td>
+      <td>{{ row.year }}</td>
+      <td><span class="remove-icon" (click)="removeEligibilityRow(i)">×</span></td>
+    </tr>
+  </tbody>
+</table>
     </div>
   </div>
+  <div class="form-section">
+  <h3>Final Date & Time</h3>
+  <div class="datetime-row">
+    <div class="datetime-field">
+      <label>Select Date</label>
+      <input
+        type="date"
+        [(ngModel)]="interviewDate"
+        name="interviewDate"
+        [min]="minDate" />
+    </div>
+    <div class="datetime-field">
+      <label>Select Time</label>
+      <input
+        type="time"
+        [(ngModel)]="interviewTime"
+        name="interviewTime" />
+    </div>
+  </div>
+
+  <p class="error-text" *ngIf="isPastDateTime">
+    Selected date & time cannot be in the past.
+  </p>
+</div>
 
   <!-- ===================================================== -->
   <!-- INTERVIEW COMMITTEE (reused from Schedule Interview) -->
@@ -82,7 +107,7 @@
     <div class="card-header">
       <div class="card-icon orange">👥</div>
       <div>
-        <h3 class="card-title">Interview Committee</h3>
+        <h3 class="card-title">Review Committee</h3>
         <p class="card-sub">Assign an existing panel or create a new interview panel.</p>
       </div>
     </div>
@@ -161,6 +186,7 @@
 
     </div>
   </div>
+  
 
   <div class="actions">
     <button type="button" class="cancel-btn" (click)="resetForm()">Cancel</button>

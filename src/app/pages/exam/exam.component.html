@@ -4,54 +4,99 @@
   <!-- SCREEN 1 : MODE SELECTION -->
   <!-- ===================================================== -->
 
-  <div
-    class="landing-screen"
-    *ngIf="mode === 'choice' && !interviewId">
+<div
+  class="landing-screen"
+  *ngIf="mode === 'choice' && !interviewId">
 
-    <div class="landing-card">
+  <div class="landing-card">
 
-      <div class="logo-section">
-        <h1>AI Dynamic Interview Platform</h1>
+    <div class="logo-section">
+      <h1>AI Dynamic Interview Platform</h1>
+
+      <p>
+        Practice, evaluate and improve your technical interview skills
+      </p>
+    </div>
+
+    <div class="assessment-options">
+
+      <!-- ===================================================== -->
+      <!-- SELF ASSESSMENT -->
+      <!-- ===================================================== -->
+
+      <div
+        class="assessment-card"
+        (click)="selectMode('self')">
+
+        <div class="icon">📝</div>
+
+        <h3>Self Assessment</h3>
+
         <p>
-          Practice, evaluate and improve your technical interview skills
+          Practice interviews based on your assigned course track
         </p>
+
       </div>
 
-      <div class="assessment-options">
 
-        <div
-          class="assessment-card"
-          (click)="selectMode('self')">
+      <!-- ===================================================== -->
+      <!-- SCHEDULED ASSESSMENT -->
+      <!-- ===================================================== -->
 
-          <div class="icon">📝</div>
+      <div
+        class="assessment-card"
+        [class.disabled-card]="!scheduledAssessmentAvailable"
+        (click)="scheduledAssessmentAvailable && selectMode('scheduled')">
 
-          <h3>Self Assessment</h3>
+        <div class="icon">📅</div>
 
-          <p>
-            Practice interviews based on your assigned course track
-          </p>
+        <h3>Scheduled Assessment</h3>
 
-        </div>
+        <p>
+          Official interview assigned by administrator
+        </p>
 
-        <div
-          class="assessment-card"
-          (click)="selectMode('scheduled')">
+        <!-- Show unavailable message -->
+        <span
+          class="unavailable-text"
+          *ngIf="!scheduledAssessmentAvailable">
+          No active assessment available
+        </span>
 
-          <div class="icon">📅</div>
+      </div>
 
-          <h3>Scheduled Assessment</h3>
 
-          <p>
-            Official interview assigned by administrator
-          </p>
+      <!-- ===================================================== -->
+      <!-- JD ASSESSMENT -->
+      <!-- ===================================================== -->
 
-        </div>
+      <div
+        class="assessment-card"
+        [class.disabled-card]="!jdAssessmentAvailable"
+        (click)="jdAssessmentAvailable && goToJdPage()">
+
+        <div class="icon">📋</div>
+
+        <h3>JD Assessment</h3>
+
+        <p>
+          Take an assessment based on an assigned job description
+        </p>
+
+        <!-- Show unavailable message -->
+        <span
+          class="unavailable-text"
+          *ngIf="!jdAssessmentAvailable">
+          No assessment available
+        </span>
 
       </div>
 
     </div>
 
   </div>
+
+</div>
 
   <!-- ===================================================== -->
   <!-- SCREEN 2 : PRE CHECK -->

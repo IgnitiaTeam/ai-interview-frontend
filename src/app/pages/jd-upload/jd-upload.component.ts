@@ -1,25 +1,23 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { environment } from '../../environments/environment.prod';
 
 @Component({
-  selector: 'app-jd-creation',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
-  templateUrl: './jd-creation.component.html',
-  styleUrl: './jd-creation.component.css'
+  selector: 'app-jd-upload',
+  imports: [CommonModule,
+    FormsModule],
+  templateUrl: './jd-upload.component.html',
+  styleUrl: './jd-upload.component.css'
 })
-export class JdCreationComponent {
+export class JdUploadComponent {
 
   // ============================================================
   // BACKEND URL
   // ============================================================
 
-  private readonly API_URL = 'http://127.0.0.1:8000';
+  // private readonly API_URL = 'http://127.0.0.1:8000';
 
 
   // ============================================================
@@ -160,7 +158,7 @@ export class JdCreationComponent {
 
   this.http
     .post<any>(
-      `${this.API_URL}/jd/extract-keywords`,
+      `${environment.apiBaseUrl}/jd/extract-keywords`,
       formData
     )
     .subscribe({
@@ -387,7 +385,7 @@ export class JdCreationComponent {
 
     this.http
       .post<any>(
-        `${this.API_URL}/jd/save`,
+        `${environment.apiBaseUrl}/jd/save`,
         formData
       )
       .subscribe({

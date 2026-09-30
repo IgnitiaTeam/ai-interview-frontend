@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment.service';
+import { JdPageService } from '../../services/jd-page.service';
 
 @Component({
   selector: 'app-exam',
@@ -25,6 +26,10 @@ export class ExamComponent implements OnInit, OnDestroy {
   // ---------------- RECORDERS ----------------
   videoRecorder: any;
   fullVideo: Blob[] = [];
+
+  jdAssessmentAvailable = true;
+
+  scheduledAssessmentAvailable = true;
 
   // ---------------- FLAGS ----------------
   interviewCompleted = false;
@@ -115,16 +120,160 @@ selectedScheduledInterview: any = null;
 
   
 
-  constructor(private http: HttpClient, private route: ActivatedRoute, public router: Router, private cdr: ChangeDetectorRef,  private ngZone: NgZone) {}
+  constructor(private http: HttpClient, private route: ActivatedRoute, public router: Router, private cdr: ChangeDetectorRef, 
+    private ngZone: NgZone,
+    private jdPageService: JdPageService ) {}
 
-  ngOnInit() {
-    this.initPreCheck();
-    this.loadCandidateSession();
+ngOnInit(): void {
+
+  this.loadCandidateSession();
+
+  // ==========================================================
+  // GET EMAIL FROM URL
+  // ==========================================================
+
+  let email =
+    this.route.snapshot.queryParamMap.get('email');
+
+
+  // ==========================================================
+  // FALLBACK TO LOCAL STORAGE
+  // ==========================================================
+
+  if (!email) {
+
+    try {
+
+      const storedUser =
+        localStorage.getItem('user');
+
+      if (storedUser) {
+
+        const user =
+          JSON.parse(storedUser);
+
+        email =
+          user?.email ||
+          user?.candidate_email ||
+          '';
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        '❌ Failed to read candidate from localStorage:',
+        error
+      );
+    }
   }
 
-  ngOnDestroy() {
-  this.stopAllStreams();
+
+  // ==========================================================
+  // CANDIDATE EMAIL NOT FOUND
+  // ==========================================================
+
+  if (!email) {
+
+    console.error(
+      '❌ Candidate email not found.'
+    );
+
+    return;
+  }
+
+
+  // ==========================================================
+  // STORE EMAIL IN COMPONENT
+  // ==========================================================
+
+  this.candidateEmail =
+    email.trim();
+
+  console.log(
+    '📧 Candidate Email:',
+    this.candidateEmail
+  );
+
+
+  // ==========================================================
+  // INITIAL AVAILABILITY STATE
+  // ==========================================================
+
+  this.jdAssessmentAvailable = true;
+
+  this.scheduledAssessmentAvailable = true;
+
+
+  // ==========================================================
+  // CHECK JD ASSESSMENT
+  // ==========================================================
+
+  this.jdPageService
+    .getEligibleAssessmentsByEmail(
+      this.candidateEmail
+    )
+    .subscribe({
+
+      next: (data) => {
+
+        console.log(
+          '📚 JD Assessment availability:',
+          data
+        );
+
+        // ----------------------------------------------------
+        // EMPTY ARRAY = NO JD ASSESSMENT
+        // ----------------------------------------------------
+
+        if (
+          !data ||
+          data.length === 0
+        ) {
+
+          this.jdAssessmentAvailable = false;
+
+          console.log(
+            '🚫 No JD assessment available.'
+          );
+
+        } else {
+
+          this.jdAssessmentAvailable = true;
+
+          console.log(
+            '✅ JD assessment available.'
+          );
+        }
+
+      },
+
+      error: (err) => {
+
+        console.error(
+          '❌ Failed to check JD assessment:',
+          err
+        );
+
+        this.jdAssessmentAvailable = false;
+      }
+
+    });
+
+
+  // ==========================================================
+  // CHECK SCHEDULED ASSESSMENT
+  // ==========================================================
+
+  this.checkScheduledInterview();
+
 }
+
+  ngOnDestroy() {
+    this.stopAllStreams();
+  }
+
+
 
 private readonly FACE_ANALYSIS_API =
 'https://ai-interview-face-analysis-production.up.railway.app';
@@ -842,54 +991,212 @@ async launchHardwareAndMediaPipelines() {
 
 }
 
-  initWebSocket() {
+private getSpeechWebSocketUrl(): string {
 
-    console.log('🔌 Initializing WebSocket...');
+  const hostname =
+    window.location.hostname;
 
-    // this.socket = new WebSocket(
-    //   'ws://127.0.0.1:8000/ws/audio'
-    // );
-    this.socket = new WebSocket(
-      'wss://ai-exam-backend-code-production.up.railway.app/ws/audio'
+  // ==========================================================
+  // LOCAL ANGULAR DEVELOPMENT
+  // ==========================================================
+
+  if (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1'
+  ) {
+
+    return 'ws://127.0.0.1:8000/ws/audio';
+
+  }
+
+  // ==========================================================
+  // PRODUCTION
+  //
+  // https://ai.ignitiainfotech.com/online-test
+  //        ↓
+  // wss://ai.ignitiainfotech.com/online-test/ws/audio
+  // ==========================================================
+
+  const protocol =
+    window.location.protocol === 'https:'
+      ? 'wss:'
+      : 'ws:';
+
+  return (
+    `${protocol}//${window.location.host}/online-test/ws/audio`
+  );
+}
+
+
+initWebSocket(): void {
+
+  console.log(
+    '🔌 Initializing WebSocket...'
+  );
+
+
+  // ==========================================================
+  // PREVENT DUPLICATE CONNECTION
+  // ==========================================================
+
+  if (
+    this.socket &&
+    (
+      this.socket.readyState === WebSocket.OPEN ||
+      this.socket.readyState === WebSocket.CONNECTING
+    )
+  ) {
+
+    console.log(
+      '⚠️ WebSocket already connected/connecting.'
     );
 
-    this.socket.onopen = () => {
+    return;
 
-      console.log('✅ WebSocket Connected');
+  }
 
-    };
 
-    this.socket.onmessage = (event) => {
+  // ==========================================================
+  // GET ENVIRONMENT-SPECIFIC WEBSOCKET URL
+  // ==========================================================
 
-      console.log("📥 RAW MESSAGE:", event.data); 
-      const data = JSON.parse(event.data);
+  const wsUrl =
+    this.getSpeechWebSocketUrl();
+
+  console.log(
+    '🌐 Speech WebSocket URL:',
+    wsUrl
+  );
+
+
+  // ==========================================================
+  // CREATE WEBSOCKET
+  // ==========================================================
+
+  try {
+
+    this.socket =
+      new WebSocket(wsUrl);
+
+  } catch (error) {
+
+    console.error(
+      '❌ Failed to create WebSocket:',
+      error
+    );
+
+    return;
+
+  }
+
+
+  // ==========================================================
+  // CONNECTION OPEN
+  // ==========================================================
+
+  this.socket.onopen = () => {
+
+    console.log(
+      '✅ Speech WebSocket Connected'
+    );
+
+    console.log(
+      '🎤 STT audio channel ready.'
+    );
+
+  };
+
+
+  // ==========================================================
+  // RECEIVE TRANSCRIPT
+  // ==========================================================
+
+  this.socket.onmessage =
+    (event: MessageEvent) => {
+
+      console.log(
+        '📥 RAW MESSAGE:',
+        event.data
+      );
+
+
+      let data: any;
+
+      try {
+
+        data =
+          JSON.parse(event.data);
+
+      } catch (error) {
+
+        console.warn(
+          '⚠️ Invalid WebSocket message:',
+          event.data
+        );
+
+        return;
+
+      }
+
 
       this.ngZone.run(() => {
 
-        // Only process transcript
-        if (data.transcript && !this.isSpeaking) {
+        // ====================================================
+        // ONLY PROCESS TRANSCRIPTS
+        // ====================================================
 
-          // Candidate has started speaking
-          if (!this.candidateStartedSpeaking) {
+        if (
+          data.transcript &&
+          !this.isSpeaking
+        ) {
 
-            this.candidateStartedSpeaking = true;
+          // --------------------------------------------------
+          // CANDIDATE STARTED SPEAKING
+          // --------------------------------------------------
 
-            console.log("🎤 Candidate started answering.");
+          if (
+            !this.candidateStartedSpeaking
+          ) {
 
-            // Stop silence timer permanently
+            this.candidateStartedSpeaking =
+              true;
+
+            console.log(
+              '🎤 Candidate started answering.'
+            );
+
+
+            // ------------------------------------------------
+            // STOP SILENCE TIMER
+            // ------------------------------------------------
+
             if (this.silenceTimer) {
 
-              clearTimeout(this.silenceTimer);
+              clearTimeout(
+                this.silenceTimer
+              );
 
-              this.silenceTimer = null;
+              this.silenceTimer =
+                null;
 
             }
 
           }
 
-          this.answer += ' ' + data.transcript;
 
-          console.log("Transcript:", data.transcript);
+          // --------------------------------------------------
+          // APPEND TRANSCRIPT
+          // --------------------------------------------------
+
+          this.answer +=
+            ' ' +
+            data.transcript;
+
+          console.log(
+            '🎤 Transcript:',
+            data.transcript
+          );
+
 
           this.cdr.detectChanges();
 
@@ -899,19 +1206,41 @@ async launchHardwareAndMediaPipelines() {
 
     };
 
-    this.socket.onerror = (err) => {
 
-      console.error('❌ WebSocket Error:', err);
+  // ==========================================================
+  // WEBSOCKET ERROR
+  // ==========================================================
+
+  this.socket.onerror =
+    (error: Event) => {
+
+      console.error(
+        '❌ Speech WebSocket Error:',
+        error
+      );
 
     };
 
-    this.socket.onclose = () => {
 
-      console.log('🔌 WebSocket Closed');
+  // ==========================================================
+  // WEBSOCKET CLOSED
+  // ==========================================================
+
+  this.socket.onclose =
+    (event: CloseEvent) => {
+
+      console.log(
+        '🔌 Speech WebSocket Closed',
+        {
+          code: event.code,
+          reason: event.reason,
+          wasClean: event.wasClean
+        }
+      );
 
     };
 
-  }
+}
 
 
 streamSource!: MediaStreamAudioSourceNode;
@@ -1062,22 +1391,22 @@ this.audioStream = this.combinedStream;
 
 }
 
-  // startFaceDetectionLoop() {
-  //   this.faceStatus = 'checking';
-  //   this.preCheckInterval = setInterval(() => {
-  //     const canvas = document.createElement('canvas');
-  //     const video = this.videoRef.nativeElement;
-  //     if (!video.videoWidth) return;
-  //     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  //     canvas.getContext('2d')!.drawImage(video, 0, 0);
-  //     canvas.toBlob(blob => {
-  //       const fd = new FormData(); fd.append('file', blob!, 'f.jpg');
-  //       this.http.post<any>(`${environment.apiBaseUrl}/detect-face`, fd).subscribe(res => {
-  //         this.faceStatus = res.faces === 1 ? 'success' : 'error';
-  //       });
-  //     }, 'image/jpeg');
-  //   }, 2000);
-  // }
+  startFaceDetectionLoop() {
+    this.faceStatus = 'checking';
+    this.preCheckInterval = setInterval(() => {
+      const canvas = document.createElement('canvas');
+      const video = this.videoRef.nativeElement;
+      if (!video.videoWidth) return;
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext('2d')!.drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        const fd = new FormData(); fd.append('file', blob!, 'f.jpg');
+        this.http.post<any>(`${environment.apiBaseUrl}/detect-face`, fd).subscribe(res => {
+          this.faceStatus = res.faces === 1 ? 'success' : 'error';
+        });
+      }, 'image/jpeg');
+    }, 2000);
+  }
 
   // startAudioMeter() {
   //   this.audioContext = new AudioContext();
@@ -2076,7 +2405,9 @@ checkScheduledInterview() {
 
   if (!this.candidateEmail) {
 
-    alert('Candidate email not found.');
+    console.error('Candidate email not found.');
+
+    this.scheduledAssessmentAvailable = false;
 
     return;
   }
@@ -2104,6 +2435,32 @@ checkScheduledInterview() {
 
       this.selectedScheduledInterview = null;
 
+
+      // ======================================================
+      // CHECK SCHEDULE AVAILABILITY
+      // ======================================================
+
+      if (
+        res.status === 'none' ||
+        res.message === 'No active interviews available today.'
+      ) {
+
+        this.scheduledAssessmentAvailable = false;
+
+        console.log(
+          '🚫 No scheduled assessment available.'
+        );
+
+      } else {
+
+        this.scheduledAssessmentAvailable = true;
+
+        console.log(
+          '✅ Scheduled assessment available.'
+        );
+      }
+
+
       console.log(
         '📋 Scheduled Interview:',
         this.scheduledInterviews
@@ -2119,16 +2476,6 @@ checkScheduledInterview() {
         this.selectedScheduledInterview?.course
       );
 
-      /*
-        Possible values:
-
-        none
-        upcoming
-        ready
-        expired
-        completed
-        cancelled
-      */
     },
 
     error: (err) => {
@@ -2139,6 +2486,9 @@ checkScheduledInterview() {
         '❌ Schedule Check Failed:',
         err
       );
+
+      // If schedule API fails, block the card
+      this.scheduledAssessmentAvailable = false;
 
       alert(
         err?.error?.detail ||
@@ -2723,5 +3073,19 @@ saveVideoAnalysis(analysis: any) {
   });
 
 }
+
+goToJdPage(): void {
+  if (!this.candidateEmail) {
+    alert('Candidate session not found. Please log in again.');
+    this.router.navigate(['/']);
+    return;
+  }
+
+  this.router.navigate(['/jd-page'], {
+    queryParams: { email: this.candidateEmail }
+  });
+}
+
+
 
 }

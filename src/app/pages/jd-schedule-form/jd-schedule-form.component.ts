@@ -2,14 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-// import { environment } from '../../environments/environment.service';
 import {
   JdScheduleService,
   JobDescription,
   CourseMaster
 } from './jd-schedule.service';
 import { environment } from '../../environments/environment.service';
-// import { environment } from '../environments/environment.service';
 
 interface EligibilityRow {
   course_id: number;
@@ -35,6 +33,11 @@ export class JdScheduleFormComponent implements OnInit {
   selectedYear: string = '';
 
   eligibilityRows: EligibilityRow[] = [];
+
+  // Interview date & time
+  interviewDate: string = '';
+  interviewTime: string = '';
+  minDate: string = '';
 
   // ===== Interview Committee (reused from Schedule Interview) =====
   panelMode: 'existing' | 'new' = 'existing';
@@ -78,6 +81,19 @@ export class JdScheduleFormComponent implements OnInit {
 
     this.loadPanels();
     this.loadInterviewers();
+
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    this.minDate = `${yyyy}-${mm}-${dd}`;
+  }
+
+  // ===== NEW: JD label helper for table display =====
+
+  get selectedJdLabel(): string {
+    const jd = this.jdList.find(j => j.id === this.selectedJdId);
+    return jd ? jd.title : '';
   }
 
   // ===== Eligibility =====
@@ -117,6 +133,14 @@ export class JdScheduleFormComponent implements OnInit {
 
   get showCommittee(): boolean {
     return !!this.selectedJdId && this.eligibilityRows.length > 0;
+  }
+
+  // ===== Date & Time validation =====
+
+  get isPastDateTime(): boolean {
+    if (!this.interviewDate || !this.interviewTime) return false;
+    const selected = new Date(`${this.interviewDate}T${this.interviewTime}:00`);
+    return selected.getTime() < Date.now();
   }
 
   // ===== Interview Committee logic (mirrors ScheduleComponent) =====
@@ -196,21 +220,34 @@ export class JdScheduleFormComponent implements OnInit {
   // ===== Save =====
 
   get canSave(): boolean {
-    return !!this.selectedJdId && this.eligibilityRows.length > 0 && this.canSaveCommittee;
+    return !!this.selectedJdId
+      && this.eligibilityRows.length > 0
+      && this.canSaveCommittee
+      && !!this.interviewDate
+      && !!this.interviewTime
+      && !this.isPastDateTime;
   }
 
   onSave(): void {
     if (!this.canSave) return;
 
+    if (this.isPastDateTime) {
+      this.errorMsg = 'Interview date & time cannot be in the past';
+      return;
+    }
+
     this.saving = true;
     this.errorMsg = '';
+
+    const endfinaldate = `${this.interviewDate}T${this.interviewTime}:00`;
 
     const payload: any = {
       jd_id: this.selectedJdId,
       eligibility: this.eligibilityRows.map(r => ({
         course_id: r.course_id,
         year: r.year
-      }))
+      })),
+      endfinaldate
     };
 
     if (this.panelMode === 'existing') {
@@ -221,10 +258,16 @@ export class JdScheduleFormComponent implements OnInit {
       payload.member_user_ids = this.selectedMembers.map(m => m.id);
     }
 
+    const submittedJdId = this.selectedJdId;
+
     this.scheduleService.saveSchedule(payload).subscribe({
       next: () => {
         this.saving = false;
         alert('JD schedule saved successfully');
+
+        // NEW: remove this JD from the dropdown so it can't be submitted again
+        this.jdList = this.jdList.filter(jd => jd.id !== submittedJdId);
+
         this.resetForm();
       },
       error: (err) => {
@@ -238,6 +281,8 @@ export class JdScheduleFormComponent implements OnInit {
   resetForm(): void {
     this.selectedJdId = null;
     this.eligibilityRows = [];
+    this.interviewDate = '';
+    this.interviewTime = '';
     this.panelMode = 'existing';
     this.selectedPanelId = null;
     this.existingPanelMembers = [];

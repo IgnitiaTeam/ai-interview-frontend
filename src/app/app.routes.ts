@@ -41,9 +41,12 @@ import { NewScheduleComponent } from './pages/new-schedule/new-schedule.componen
 import { ScheduleComponent } from './pages/schedule/schedule.component';
 import { LayoutComponent } from './pages/layout/layout.component';
 import { CandidateQuestionGenerationComponent } from './pages/candidate-question-generation/candidate-question-generation.component';
-import { JdCreationComponent } from './pages/jd-creation/jd-creation.component';
+
 import { JdAssessmentComponent } from './pages/jd-assessment/jd-assessment.component';
 import { JdScheduleFormComponent } from './pages/jd-schedule-form/jd-schedule-form.component';
+import { JdUploadComponent } from './pages/jd-upload/jd-upload.component';
+import { JdPageComponent } from './pages/jd-page/jd-page.component';
+import { ReviewPageComponent } from './pages/review-page/review-page.component';
 // import { LayoutComponent } from './layout/layout.component';
 
 export const routes: Routes = [
@@ -55,6 +58,12 @@ export const routes: Routes = [
   { path: 'CommitteeDashboard', component: CommitteeDashboardComponent },
   { path: 'CommitteeDashboard/:id', component: CommitteeDashboardComponent },
   { path: 'ChairmanDashboard/:id', component: ChairmanDashboardComponent },
+  { path: 'jd-page', component: JdPageComponent },
+  {
+    path: 'jd-assessment/:scheduleId',
+    component: JdAssessmentComponent
+  },
+   { path: 'review-page', component: ReviewPageComponent },
 
   // Pages WITH fixed sidebar
   {
@@ -66,10 +75,11 @@ export const routes: Routes = [
       { path: 'add-member', component: AddMemberComponent },
       { path: 'add-question', component: AddQuestionsComponent },
       { path: 'register-candidate', component: RegisterStudentsComponent },
-      { path: 'jd-creation', component: JdCreationComponent },
       { path: 'jd-assessment', component: JdAssessmentComponent },
+      { path: 'jd-upload', component: JdUploadComponent },
+      { path: 'jd-schedule', component: JdScheduleFormComponent }
       // { path: 'generate-candidate-questions', component: CandidateQuestionGenerationComponent },
     ]
   },
-   { path: 'jd-form', component: JdScheduleFormComponent }
+   
 ];

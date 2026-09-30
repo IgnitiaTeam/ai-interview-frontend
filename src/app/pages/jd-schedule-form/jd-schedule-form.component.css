@@ -515,6 +515,69 @@
 .save-btn:disabled {
   cursor: not-allowed;
 }
+.form-section {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.form-section h3 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.datetime-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.datetime-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.datetime-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.datetime-field input[type="date"],
+.datetime-field input[type="time"] {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.datetime-field input[type="date"]:focus,
+.datetime-field input[type="time"]:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.datetime-field input[type="date"]:hover,
+.datetime-field input[type="time"]:hover {
+  border-color: #9ca3af;
+}
+.error-text {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #dc2626;
+  font-weight: 500;
+}
 
 /* ===== Responsive ===== */
 

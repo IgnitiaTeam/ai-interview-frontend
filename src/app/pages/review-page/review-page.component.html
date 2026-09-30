@@ -1,0 +1,1132 @@
+<div class="review-page-container">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="page-eyebrow">
+        ASSESSMENT MANAGEMENT
+      </div>
+
+      <h1 class="page-title">
+        JD Wise Review
+      </h1>
+
+      <p class="page-subtitle">
+        Review candidate performance, attempts and AI evaluation
+      </p>
+
+    </div>
+
+
+    <!-- HEADER ACTIONS -->
+    <div class="page-header-actions">
+
+      <button
+        class="header-btn secondary-btn"
+        (click)="backToCommittee()"
+      >
+        <span class="btn-icon">←</span>
+        Committee Dashboard
+      </button>
+
+      <button
+        class="header-btn danger-btn"
+        (click)="logout()"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       LEVEL 1 : JD LIST
+       ========================================================= -->
+
+  <!-- ---------------------------------------------------------
+       FULL JD TABLE
+       Shown initially
+       --------------------------------------------------------- -->
+
+  <div
+    class="content-card jd-level"
+    *ngIf="!showDetails"
+  >
+
+    <!-- CARD HEADER -->
+
+    <div class="card-header">
+
+      <div>
+
+        <h2 class="section-title">
+          Job Descriptions
+        </h2>
+
+        <p class="section-subtitle">
+          Select a job description to view candidate assessments
+        </p>
+
+      </div>
+
+
+      <div class="record-count">
+        {{ jdList.length }} JDs
+      </div>
+
+    </div>
+
+
+
+    <!-- JD TABLE -->
+
+    <div class="table-scroll">
+
+      <table class="review-table jd-table">
+
+        <thead>
+
+          <tr>
+
+            <th class="col-sno">
+              S.No
+            </th>
+
+            <th>
+              JD Description
+            </th>
+
+            <th>
+              No. of Candidates
+            </th>
+
+            <th>
+              Avg
+            </th>
+
+            <th>
+              Min
+            </th>
+
+            <th>
+              Max
+            </th>
+
+            <th class="action-column">
+              Action
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <!-- JD ROWS -->
+
+          <tr
+            *ngFor="let item of jdList"
+          >
+
+            <td>
+
+              <span class="serial-number">
+                {{ item.sNo }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <div class="jd-name">
+                {{ item.jdNo }}
+              </div>
+
+            </td>
+
+
+            <td>
+
+              <span class="candidate-count">
+                {{ item.candidatesAttempted }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <span class="score-pill avg">
+                {{ item.avgScore }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <span class="score-pill min">
+                {{ item.minScore }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <span class="score-pill max">
+                {{ item.maxScore }}
+              </span>
+
+            </td>
+
+
+            <td class="action-cell">
+
+              <button
+                class="table-action primary-action"
+                (click)="onView(item)"
+              >
+
+                View
+
+                <span>
+                  →
+                </span>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+
+          <!-- EMPTY -->
+
+          <tr
+            *ngIf="jdList.length === 0"
+          >
+
+            <td
+              colspan="7"
+              class="no-data"
+            >
+
+              <div class="empty-state">
+
+                <div class="empty-icon">
+                  ⌕
+                </div>
+
+                <div>
+                  No job descriptions found
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ---------------------------------------------------------
+       COLLAPSED JD
+       Shown after JD is selected
+       --------------------------------------------------------- -->
+
+  <div
+    class="collapsed-row jd-collapsed-row"
+    *ngIf="showDetails"
+  >
+
+    <div class="collapsed-row-left">
+
+      <span class="collapsed-icon">
+        JD
+      </span>
+
+      <span class="collapsed-title">
+        {{ selectedJdNo }}
+      </span>
+
+    </div>
+
+
+    <span class="collapsed-status">
+      Selected
+    </span>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       LEVEL 2 : CANDIDATE DETAILS
+       ========================================================= -->
+
+  <!-- ---------------------------------------------------------
+       FULL CANDIDATE TABLE
+       Shown after JD View
+       Hidden once candidate is selected
+       --------------------------------------------------------- -->
+
+  <div
+    class="content-card details-section candidate-level"
+    *ngIf="showDetails && !showAttempts"
+  >
+
+    <!-- CARD HEADER -->
+
+    <div class="card-header">
+
+      <div class="section-heading">
+
+        <div class="section-badge">
+          JD
+        </div>
+
+        <div>
+
+          <h2 class="section-title">
+            {{ selectedJdNo }}
+          </h2>
+
+          <p class="section-subtitle">
+            Candidate assessment details
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        class="close-icon-btn"
+        (click)="goBack()"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+
+    <!-- JD DESCRIPTION -->
+
+    <div
+      class="jd-description"
+      *ngIf="selectedJd?.jdDescription"
+    >
+
+      <div class="description-label">
+        JD Description
+      </div>
+
+      <div class="description-text">
+        {{ selectedJd?.jdDescription }}
+      </div>
+
+    </div>
+
+
+
+    <!-- LOADED CANDIDATES -->
+
+    <div
+      class="table-scroll"
+      *ngIf="!loadingCandidates"
+    >
+
+      <table class="review-table candidate-table">
+
+        <thead>
+
+          <tr>
+
+            <th class="col-sno">
+              S.No
+            </th>
+
+            <th>
+              Candidate Details
+            </th>
+
+            <th>
+              No. of Attempts
+            </th>
+
+            <th>
+              Status
+            </th>
+
+            <th class="action-column">
+              Action
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <!-- CANDIDATE -->
+
+          <tr
+            *ngFor="let c of candidates"
+          >
+
+            <td>
+
+              <span class="serial-number">
+                {{ c.sNo }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <div class="candidate-details">
+
+                <div class="candidate-avatar">
+
+                  {{ c.name.charAt(0).toUpperCase() }}
+
+                </div>
+
+
+                <div class="candidate-info">
+
+                  <span class="candidate-name">
+                    {{ c.name }}
+                  </span>
+
+                  <span class="candidate-email">
+                    {{ c.email }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </td>
+
+
+            <td>
+
+              <span class="attempt-count">
+                {{ c.noOfAttempts }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <button
+                class="status-btn"
+
+                [class.stop-style]="
+                  c.status === 'active' ||
+                  c.status === 'in_progress'
+                "
+
+                [class.continue-style]="
+                  c.status === 'stopped'
+                "
+
+                (click)="onToggleStatus(c)"
+              >
+
+                <span
+                  class="status-dot"
+
+                  [class.active-dot]="
+                    c.status === 'active' ||
+                    c.status === 'in_progress'
+                  "
+
+                  [class.stopped-dot]="
+                    c.status === 'stopped'
+                  "
+                ></span>
+
+
+                {{
+                  (
+                    c.status === 'active' ||
+                    c.status === 'in_progress'
+                  )
+                    ? 'Stop'
+                    : 'Continue'
+                }}
+
+              </button>
+
+            </td>
+
+
+            <td class="action-cell">
+
+              <button
+                class="table-action primary-action"
+                (click)="onViewCandidate(c)"
+              >
+
+                View
+
+                <span>
+                  →
+                </span>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+
+          <!-- EMPTY -->
+
+          <tr
+            *ngIf="candidates.length === 0"
+          >
+
+            <td
+              colspan="5"
+              class="no-data"
+            >
+
+              <div class="empty-state">
+
+                <div class="empty-icon">
+                  ⌕
+                </div>
+
+                <div>
+                  No eligible candidates found for this JD
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+
+    <!-- LOADING -->
+
+    <div
+      *ngIf="loadingCandidates"
+      class="loading"
+    >
+
+      <div class="loader"></div>
+
+      Loading candidates...
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ---------------------------------------------------------
+       COLLAPSED CANDIDATE
+       Shown when candidate has been selected
+       --------------------------------------------------------- -->
+
+  <div
+    class="collapsed-row candidate-collapsed-row"
+    *ngIf="showAttempts"
+  >
+
+    <div class="collapsed-row-left">
+
+      <span class="collapsed-icon candidate-icon">
+        C
+      </span>
+
+
+      <div class="collapsed-person">
+
+        <span class="collapsed-title">
+          {{ currentCandidate?.name }}
+        </span>
+
+        <span class="collapsed-subtitle">
+          {{ currentCandidate?.email }}
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <span class="collapsed-status">
+      Candidate
+    </span>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       LEVEL 3 : ATTEMPTS
+       ========================================================= -->
+
+  <!-- ---------------------------------------------------------
+       FULL ATTEMPTS TABLE
+       --------------------------------------------------------- -->
+
+  <div
+    class="content-card details-section attempts-level"
+    *ngIf="showAttempts && !showQuestions"
+  >
+
+    <!-- HEADER -->
+
+    <div class="card-header">
+
+      <div class="section-heading">
+
+        <div class="section-badge attempt-badge">
+          AT
+        </div>
+
+        <div>
+
+          <h2 class="section-title">
+
+            Attempts
+
+            <span class="title-separator">
+              —
+            </span>
+
+            {{ currentCandidate?.name }}
+
+          </h2>
+
+          <p class="section-subtitle">
+            Review individual assessment attempts
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        class="close-icon-btn"
+        (click)="closeAttempts()"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+
+    <!-- ATTEMPT TABLE -->
+
+    <div
+      class="table-scroll"
+      *ngIf="!loadingAttempts"
+    >
+
+      <table class="review-table attempts-table">
+
+        <thead>
+
+          <tr>
+
+            <th class="col-sno">
+              S.No
+            </th>
+
+            <th>
+              Attempt No
+            </th>
+
+            <th>
+              Min Score
+            </th>
+
+            <th>
+              Max Score
+            </th>
+
+            <th>
+              Average
+            </th>
+
+            <th class="action-column">
+              Review
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <tr
+            *ngFor="let a of attempts"
+          >
+
+            <td>
+
+              <span class="serial-number">
+                {{ a.sNo }}
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <span class="attempt-number">
+                Attempt {{ a.attemptNo }}
+              </span>
+
+            </td>
+
+
+            <!-- MIN -->
+
+            <td>
+
+              <span
+                class="score-pill min"
+                *ngIf="a.minScore != null"
+              >
+                {{ a.minScore }}
+              </span>
+
+              <span
+                class="dash-value"
+                *ngIf="a.minScore == null"
+              >
+                -
+              </span>
+
+            </td>
+
+
+            <!-- MAX -->
+
+            <td>
+
+              <span
+                class="score-pill max"
+                *ngIf="a.maxScore != null"
+              >
+                {{ a.maxScore }}
+              </span>
+
+              <span
+                class="dash-value"
+                *ngIf="a.maxScore == null"
+              >
+                -
+              </span>
+
+            </td>
+
+
+            <!-- AVG -->
+
+            <td>
+
+              <span
+                class="score-pill avg"
+                *ngIf="a.avgScore != null"
+              >
+                {{ a.avgScore }}
+              </span>
+
+              <span
+                class="dash-value"
+                *ngIf="a.avgScore == null"
+              >
+                -
+              </span>
+
+            </td>
+
+
+            <!-- REVIEW -->
+
+            <td class="action-cell">
+
+              <button
+                class="table-action review-action"
+                (click)="onReviewAttempt(a)"
+              >
+
+                Review
+
+                <span>
+                  →
+                </span>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+
+          <!-- EMPTY -->
+
+          <tr
+            *ngIf="attempts.length === 0"
+          >
+
+            <td
+              colspan="6"
+              class="no-data"
+            >
+
+              <div class="empty-state">
+
+                <div class="empty-icon">
+                  ⌕
+                </div>
+
+                <div>
+                  No attempts found
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+
+    <!-- LOADING -->
+
+    <div
+      *ngIf="loadingAttempts"
+      class="loading"
+    >
+
+      <div class="loader"></div>
+
+      Loading attempts...
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ---------------------------------------------------------
+       COLLAPSED ATTEMPT
+       --------------------------------------------------------- -->
+
+  <div
+    class="collapsed-row attempt-collapsed-row"
+    *ngIf="showQuestions"
+  >
+
+    <div class="collapsed-row-left">
+
+      <span class="collapsed-icon attempt-icon">
+        AT
+      </span>
+
+      <span class="collapsed-title">
+        Attempt {{ currentAttemptNo }}
+      </span>
+
+    </div>
+
+
+    <span class="collapsed-status">
+      Selected
+    </span>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       LEVEL 4 : QUESTIONS & ANSWERS
+       ========================================================= -->
+
+  <div
+    class="content-card details-section questions-section"
+    *ngIf="showQuestions"
+  >
+
+    <!-- HEADER -->
+
+    <div class="card-header">
+
+      <div class="section-heading">
+
+        <div class="section-badge question-badge">
+          QA
+        </div>
+
+        <div>
+
+          <h2 class="section-title">
+
+            Attempt {{ currentAttemptNo }}
+
+            <span class="title-separator">
+              —
+            </span>
+
+            Questions &amp; Answers
+
+          </h2>
+
+          <p class="section-subtitle">
+            AI assessment and scoring details
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button
+        class="close-icon-btn"
+        (click)="closeQuestions()"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+
+    <!-- QUESTIONS TABLE -->
+
+    <div
+      class="questions-table-scroll"
+      *ngIf="!loadingQuestions"
+    >
+
+      <table class="review-table questions-table">
+
+        <thead>
+
+          <tr>
+
+            <th class="question-no-column">
+              Q.No
+            </th>
+
+            <th class="question-column">
+              Question
+            </th>
+
+            <th class="answer-column">
+              Candidate Answer
+            </th>
+
+            <th class="assessment-column">
+              AI Assessment
+            </th>
+
+            <th class="score-column">
+              AI Score
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <!-- QUESTION -->
+
+          <tr
+            *ngFor="let q of questions"
+          >
+
+            <!-- Q.NO -->
+
+            <td>
+
+              <span class="question-number">
+                {{ q.questionNo }}
+              </span>
+
+            </td>
+
+
+            <!-- QUESTION -->
+
+            <td>
+
+              <div class="question-text">
+                {{ q.questionText }}
+              </div>
+
+            </td>
+
+
+            <!-- ANSWER -->
+
+            <td>
+
+              <div
+                class="answer-text"
+
+                [class.empty-answer]="
+                  !q.answerText
+                "
+              >
+
+                {{
+                  q.answerText ??
+                  'No answer provided'
+                }}
+
+              </div>
+
+            </td>
+
+
+            <!-- AI ASSESSMENT -->
+
+            <td>
+
+              <div
+                class="assessment-text"
+
+                [class.empty-assessment]="
+                  !q.aiAssessment
+                "
+              >
+
+                {{
+                  q.aiAssessment ??
+                  'No AI assessment available'
+                }}
+
+              </div>
+
+            </td>
+
+
+            <!-- AI SCORE -->
+
+            <td>
+
+              <span
+                class="ai-score"
+                *ngIf="q.aiScore != null"
+              >
+                {{ q.aiScore }}
+              </span>
+
+              <span
+                class="dash-value"
+                *ngIf="q.aiScore == null"
+              >
+                -
+              </span>
+
+            </td>
+
+          </tr>
+
+
+          <!-- EMPTY -->
+
+          <tr
+            *ngIf="questions.length === 0"
+          >
+
+            <td
+              colspan="5"
+              class="no-data"
+            >
+
+              <div class="empty-state">
+
+                <div class="empty-icon">
+                  ⌕
+                </div>
+
+                <div>
+                  No questions found
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+
+    <!-- LOADING -->
+
+    <div
+      *ngIf="loadingQuestions"
+      class="loading"
+    >
+
+      <div class="loader"></div>
+
+      Loading questions...
+
+    </div>
+
+  </div>
+
+</div>

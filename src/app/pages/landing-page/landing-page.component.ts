@@ -121,89 +121,199 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   }
 
   // ── LOGIN (FIXED) ──
- doLogin() {
-  if (this.selectedLoginRole === 'student') {
+  doLogin() {
 
-    // 🔹 Student Login Validation
-    if (!this.loginEmail.trim() || !this.loginPassword) {
-      this.loginError = 'Please enter your email and phone number.';
-      return;
-    }
+    // ==========================================================
+    // STUDENT LOGIN
+    // ==========================================================
 
-    this.loginError = '';
-    this.loginLoading = true;
+    if (this.selectedLoginRole === 'student') {
 
-    const payload = {
-      email: this.loginEmail.trim(),
-      phone: this.loginPassword
-    };
+      // Student Login Validation
+      if (
+        !this.loginEmail.trim() ||
+        !this.loginPassword
+      ) {
 
-    this.http.post<any>(`${environment.apiBaseUrl}/api/candidate/login`, payload)
+        this.loginError =
+          'Please enter your email and phone number.';
+
+        return;
+      }
+
+      this.loginError = '';
+      this.loginLoading = true;
+
+      const payload = {
+        email: this.loginEmail.trim(),
+        phone: this.loginPassword
+      };
+
+      this.http.post<any>(
+        `${environment.apiBaseUrl}/api/candidate/login`,
+        payload
+      )
       .subscribe({
+
         next: (res: any) => {
+
           this.loginLoading = false;
 
           if (res.success && res.data) {
-            // 💡 FIX: Grab res.data (where id, name, and email live) instead of res.user
-            localStorage.setItem('user', JSON.stringify(res.data));
+
+            // ==================================================
+            // STORE LOGGED-IN CANDIDATE
+            // ==================================================
+
+            localStorage.setItem(
+              'user',
+              JSON.stringify(res.data)
+            );
+
+            // ==================================================
+            // GET CANDIDATE EMAIL
+            // ==================================================
+
+            const candidateEmail =
+              res.data.email ||
+              this.loginEmail.trim();
+
+            console.log(
+              '📧 Logged-in candidate email:',
+              candidateEmail
+            );
+
+            // Close login modal
             this.closeModal();
 
-            // ✅ Student redirect
-            this.router.navigate(['/exam']);
+            // ==================================================
+            // NAVIGATE TO EXAM WITH EMAIL
+            // ==================================================
+
+            this.router.navigate(
+              ['/exam'],
+              {
+                queryParams: {
+                  email: candidateEmail
+                }
+              }
+            );
+
           } else {
-            this.loginError = 'Login verified but session initialization data payload was corrupt.';
+
+            this.loginError =
+              'Login verified but session initialization data payload was corrupt.';
           }
         },
+
         error: (err: any) => {
+
           this.loginLoading = false;
-          this.loginError = err?.error?.message || 'Student login failed.';
+
+          this.loginError =
+            err?.error?.message ||
+            'Student login failed.';
         }
+
       });
 
-  } else {
-
-    // 🔹 Admin / Member Login (existing flow)
-    if (!this.loginEmail.trim() || !this.loginPassword) {
-      this.loginError = 'Please enter your email and password.';
-      return;
     }
 
-    this.loginError = '';
-    this.loginLoading = true;
 
-    const payload = {
-      email: this.loginEmail.trim(),
-      password: this.loginPassword,
-    };
+    // ==========================================================
+    // ADMIN / MEMBER LOGIN
+    // ==========================================================
 
-    this.authService.login(payload).subscribe({
-      next: (res: any) => {
-        this.loginLoading = false;
-        const role = res.user?.role;
+    else {
 
-        // 🔥 Role mismatch checks
-        if (this.selectedLoginRole === 'others' && role === 'student') {
-          this.loginError = 'Please use the Student tab to log in.';
-          return;
-        }
+      // Admin / Member Login Validation
+      if (
+        !this.loginEmail.trim() ||
+        !this.loginPassword
+      ) {
 
-        localStorage.setItem('user', JSON.stringify(res.user));
-        this.closeModal();
+        this.loginError =
+          'Please enter your email and password.';
 
-        // ✅ Navigation
-        if (role === 'admin') {
-          this.router.navigate(['/schedule']);
-        } else if (role === 'member') {
-          this.router.navigate(['/CommitteeDashboard']);
-        }
-      },
-      error: (err: any) => {
-        this.loginLoading = false;
-        this.loginError = err?.error?.message || 'Invalid email or password.';
-      },
-    });
+        return;
+      }
+
+      this.loginError = '';
+      this.loginLoading = true;
+
+      const payload = {
+        email: this.loginEmail.trim(),
+        password: this.loginPassword,
+      };
+
+      this.authService.login(payload)
+        .subscribe({
+
+          next: (res: any) => {
+
+            this.loginLoading = false;
+
+            const role =
+              res.user?.role;
+
+            // ==================================================
+            // ROLE MISMATCH CHECK
+            // ==================================================
+
+            if (
+              this.selectedLoginRole === 'others' &&
+              role === 'student'
+            ) {
+
+              this.loginError =
+                'Please use the Student tab to log in.';
+
+              return;
+            }
+
+            // ==================================================
+            // STORE USER
+            // ==================================================
+
+            localStorage.setItem(
+              'user',
+              JSON.stringify(res.user)
+            );
+
+            this.closeModal();
+
+            // ==================================================
+            // NAVIGATION
+            // ==================================================
+
+            if (role === 'admin') {
+
+              this.router.navigate([
+                '/schedule'
+              ]);
+
+            } else if (role === 'member') {
+
+              this.router.navigate([
+                '/CommitteeDashboard'
+              ]);
+
+            }
+
+          },
+
+          error: (err: any) => {
+
+            this.loginLoading = false;
+
+            this.loginError =
+              err?.error?.message ||
+              'Invalid email or password.';
+          },
+
+        });
+    }
   }
-}
   // ── Register ──
   doRegister() {
     this.registerLoading = true;
